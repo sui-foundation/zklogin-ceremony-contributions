@@ -39,3 +39,8 @@ wget -O - https://raw.githubusercontent.com/sui-foundation/zklogin-ceremony-cont
 ```
 
 The key is then at `zklogin-ceremony-contributions/zkLogin-main.zkey` or `zklogin-ceremony-contributions/zkLogin-test.zkey`.
+
+## Download the v2 proving key
+
+The v2 proving key is on Walrus, not in this repository.
+[Download the keys](./v2/README.md#download-the-keys) gives the steps and the hashes.
