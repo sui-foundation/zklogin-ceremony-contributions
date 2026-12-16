@@ -124,7 +124,7 @@ The same run produced a phase-2-ready file for every degree from 1 to 28, `ppot_
 
 ## Download
 
-You can read from the Walrus storage nodes with the Walrus CLI, which checks every piece against the blob ID as it downloads. Or you can fetch from a public aggregator over plain HTTP, which is simpler, but then the checking is on you.
+Read the file from the Walrus storage nodes with the Walrus CLI. The CLI checks every piece against the blob ID as it downloads. The public aggregator does not serve a file of this size: it returns HTTP 403.
 
 With the Walrus CLI (install it with [suiup](https://github.com/MystenLabs/suiup)). Reading needs no wallet and no tokens:
 
@@ -135,12 +135,6 @@ curl -o ~/.config/walrus/client_config.yaml https://docs.wal.app/setup/client_co
 walrus --context mainnet read 8V0atXFR_OLyOzdVtLQ9IN6H88PQmgE9YgSD7BbeqIE --out ppot_0086_21.ptau
 ```
 
-With an aggregator:
-
-```bash
-curl -o ppot_0086_21.ptau https://aggregator.walrus-mainnet.walrus.space/v1/blobs/8V0atXFR_OLyOzdVtLQ9IN6H88PQmgE9YgSD7BbeqIE
-```
-
 Walrus storage is paid for a fixed number of epochs. The blob is a shared object, so anyone can extend it with `walrus extend`.
 
 ## Verify
@@ -149,7 +143,7 @@ Check the bytes first, then the ceremony history.
 
 1. The size should be exactly 1152 * 2^21 + 102373 = 2,416,021,477 bytes.
 2. `b2sum ppot_0086_21.ptau` should print the `c9972d6f...` hash above.
-3. `walrus --context mainnet blob-id ppot_0086_21.ptau` should print `8V0atXFR_OLyOzdVtLQ9IN6H88PQmgE9YgSD7BbeqIE`. This needs the CLI but no network.
+3. `walrus --context mainnet blob-id --n-shards 1000 ppot_0086_21.ptau` should print `8V0atXFR_OLyOzdVtLQ9IN6H88PQmgE9YgSD7BbeqIE`. With `--n-shards 1000`, this needs the CLI but no network. Mainnet has 1000 shards.
 4. `snarkjs powersoftau verify ppot_0086_21.ptau`, with the snarkjs from [Software](#software), checks every contribution back to the first one, the beacon, and the prepared sections. Expect about two hours, most of it replaying the beacon's 2^31 hash iterations. The list it prints should have 67 contributions, ending with nebra's 0086, followed by the beacon `f7aebf4e...` with 31 iterations, and the last line should be `Powers Of tau file OK!`.
 
 ## References

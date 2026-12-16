@@ -5,7 +5,7 @@ The ceremony made the Groth16 proving key and verification key of that circuit.
 
 The ceremony ran on Sui mainnet from 2026-11-16 to 2026-12-16. It accepted 105 contributions.
 A final beacon from Sui randomness ended it. The audit of the closed ceremony passed.
-The final keys are secure if one contributor was honest.
+The final keys are secure if at least one contributor was honest.
 
 Start here:
 
@@ -23,6 +23,7 @@ The verification key is [`zkLogin-v2.vkey.json`](./zkLogin-v2.vkey.json) in this
 The proving key, `zkLogin-v2.zkey`, has a size of 2.8 GB. It is on Walrus, not in this repository.
 
 1. Install and configure the Walrus CLI. [Download](./phase1/README.md#download) on the phase-1 page shows how.
+   Use the Walrus CLI. The public aggregator does not serve files of this size.
 2. Download the key:
 
    ```sh
@@ -35,7 +36,7 @@ The proving key, `zkLogin-v2.zkey`, has a size of 2.8 GB. It is on Walrus, not i
    b2sum zkLogin-v2.zkey
    ```
 
-   macOS has no `b2sum`. There, run `shasum -a 256 zkLogin-v2.zkey` and compare the result with the `sha256`.
+   macOS has no `b2sum`. On macOS, run `shasum -a 256 zkLogin-v2.zkey`. Compare the result with the `sha256`.
 
 ### Final keys
 
@@ -47,8 +48,9 @@ The proving key, `zkLogin-v2.zkey`, has a size of 2.8 GB. It is on Walrus, not i
 | Walrus blob ID | `-MPuskZ1g0e8TQKvkc9HeVsn8_mA9pdHSVMD7xfWPck` | `4IovHg5wXWmmWRdKVI-DMnqN75m0gTn6lBpcwk-Oa0Q` |
 | SharedBlob object ID | `0x2d43965eb6c4e157f8abcae87be0a1352ce6078fb6f82a774274f928deb82407` | `0xb8ec16b494f5d92ebd66f10035419262beb15489aa13eac8ab07d848874b1e47` |
 
-A SharedBlob is a shared Sui object that holds a Walrus blob. Any person can fund it and extend its storage.
-The ceremony object records the two SharedBlob object IDs.
+A SharedBlob is a shared Sui object that holds a Walrus blob. Any person can fund it.
+Any person can also extend its storage. The ceremony object records the two SharedBlob object IDs.
+Walrus stores each ceremony file until at least 2028-10-03 (Walrus epoch 93).
 
 ## Verify the ceremony
 
@@ -63,21 +65,28 @@ Find it in [`contributors.tsv`](./contributors.tsv). In this folder, run:
 grep <your contribution hash> contributors.tsv
 ```
 
-The ceremony object on Sui has the same hash in its `chain` field.
+The [ceremony object](#ceremony) on Sui has the same hash in its `chain` field.
 [Find your hash on-chain](https://github.com/MystenLabs/groth16-ceremony/blob/main/ceremonies/zklogin-v2/README.md#find-your-hash-on-chain)
 shows how to check it in a Sui explorer.
 
 ### Check a file
 
-[`files.tsv`](./files.tsv) gives the size, the hashes, and the Walrus IDs of each ceremony file.
-Compute the `b2sum` of a file, and compare it with the row of the file.
+[`files.tsv`](./files.tsv) gives the size and the hashes of each ceremony file.
+It also gives the Walrus blob ID and the SharedBlob object ID of each file.
 
-The Walrus CLI also computes the blob ID of a file. This needs no network connection.
-The result must be equal to the `walrus_blob_id` in the row of the file.
+1. Download a file:
 
-```sh
-walrus --context mainnet blob-id <file>
-```
+   ```sh
+   walrus --context mainnet read <walrus_blob_id> --out <name>
+   ```
+
+2. Calculate the `b2sum` of the file. Compare it with the row of the file.
+3. Calculate the blob ID of the file. It must be equal to the `walrus_blob_id` in the row.
+   With `--n-shards 1000`, this needs no network connection. Mainnet has 1000 shards.
+
+   ```sh
+   walrus --context mainnet blob-id --n-shards 1000 <name>
+   ```
 
 ### Run the full audit
 
@@ -85,7 +94,7 @@ The audit tool in [MystenLabs/groth16-ceremony](https://github.com/MystenLabs/gr
 It downloads each file from Walrus. It checks the full chain of contributions against the R1CS and the phase-1 file.
 [Verify a ceremony](https://github.com/MystenLabs/groth16-ceremony/blob/main/docs/verify-a-ceremony.md) describes each check.
 
-You need Node.js 22, 24, or 26, Git, and the Walrus CLI.
+You need Node.js 22, 24, or 26, Git, and the [Walrus CLI](./phase1/README.md#download).
 The audit needs 48 GB of memory and 30 GB of free disk space. It takes about 2 hours.
 
 ```sh
@@ -120,14 +129,14 @@ The audit also prints the `b2sum` of the final keys. They must be equal to the v
 
 ### Inputs
 
-These values were fixed before the ceremony started.
+The organizer fixed these values before the ceremony started.
 
 | Item | Value |
 | --- | --- |
 | Circuit | zkLogin v2, built with `circom --O2`. It has 1,997,333 constraints. |
 | R1CS `sha256` | `e7d9cb1336140b231d07235fee157403f3932b51fb4a1017a750fd284c3d894d` |
 | R1CS `b2sum` | `bc8cdc434586a667aca8f5ab7c11ee14ece87e231570c43845a1cb0a8d82b268ed5dff1388f642476ad6c94c2f1451419e0a93ea57b8eb187163702f14af142f` |
-| Phase 1 | Contribution `0086` of the Perpetual Powers of Tau, with drand round 6440000 as the final beacon, prepared at 2^28 and truncated to 2^21. Its chain has 67 contributions. See [`phase1/`](./phase1/README.md). |
+| Phase 1 | Contribution `0086` of the Perpetual Powers of Tau. Drand round 6440000 is its final beacon. We prepared it at 2^28 and cut it to 2^21. Its chain has 67 contributions. See [`phase1/`](./phase1/README.md). |
 | Phase 1 file | `ppot_0086_21.ptau`, Walrus blob ID `8V0atXFR_OLyOzdVtLQ9IN6H88PQmgE9YgSD7BbeqIE` |
 | Phase 1 `b2sum` | `c9972d6f19100faad8382a585dac7fed6090320228c1bb0e64e32cc5689c340e4e8aeb4790eb1297649de83a798b4cebe624d9da4e74fa94d8767c4047c12a62` |
 
@@ -136,7 +145,7 @@ These values were fixed before the ceremony started.
 | File | Content |
 | --- | --- |
 | `README.md` | This page |
-| `phase1/` | How the phase-1 file was made from the Perpetual Powers of Tau, its hashes, and how to download and verify it |
+| `phase1/` | How we made the phase-1 file, its hashes, and how to download and check it |
 | `zkLogin-v2.vkey.json` | The final verification key |
 | `contributors.tsv` | One row for each entry of the chain. Row 106 is the final beacon. |
 | `files.tsv` | One row for each ceremony file on Walrus |
@@ -149,12 +158,13 @@ The columns of `contributors.tsv` are:
 - `contribution_hash`: the contribution hash in hexadecimal.
 - `time_utc`: the on-chain time of the entry.
 
+The `contribution_hash` of row 106 is the hash of the beacon contribution. It is not the beacon value.
+The beacon value is in [Ceremony](#ceremony).
+
 The columns of `files.tsv` are `name`, `size` (in bytes), `sha256`, `b2sum`, `walrus_blob_id`, and `shared_blob_id`.
 `params-NNN.p2c` holds the compressed phase-2 parameters after entry NNN of the chain.
 `params-000.p2c` holds the start parameters. `params-106.p2c` holds the final parameters.
-
-The large files are not copied into this repository. Walrus stores each file until October 2028 or later.
-Any person can extend the storage of a SharedBlob.
+The start-of-phase-2 transaction records the SharedBlob of `params-000.p2c`.
 
 ## Acknowledgement
 
