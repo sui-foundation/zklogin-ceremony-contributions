@@ -9,7 +9,7 @@ The record lets each contributor check that the final keys include their contrib
 | Ceremony | Circuit | Date | Contributions | Record |
 | --- | --- | --- | --- | --- |
 | zkLogin v1 | zkLogin v1, 2^20 | September 12-18, 2023 | 111 | [`v1/`](./v1/README.md) |
-| zkLogin v2 | zkLogin v2, 2^21 | To be added | To be added | [`v2/`](./v2/README.md) |
+| zkLogin v2 | zkLogin v2, 2^21 | November 16 - December 16, 2026 | 105 | [`v2/`](./v2/README.md) |
 
 ## Layout
 

@@ -2,7 +2,7 @@
 
 This folder is the public record of the trusted-setup ceremony for the zkLogin v2 circuit.
 
-**Status: the ceremony closed on 2026-12-16. The audit of the closed ceremony passed. The final verification key is in this folder. The "To be added" lists below show the parts that are not on this page yet.**
+**Status: the ceremony closed on 2026-12-16. The audit of the closed ceremony passed. The files `ceremony.json`, `contributors.tsv`, `files.tsv`, and `audit.log` are not in this folder yet.**
 
 The ceremony ran on Sui mainnet. Each file is stored on Walrus.
 The code, the contributor instructions, and the audit tool are in
@@ -59,13 +59,40 @@ walrus --context mainnet read -MPuskZ1g0e8TQKvkc9HeVsn8_mA9pdHSVMD7xfWPck --out 
 b2sum zkLogin-v2.zkey
 ```
 
-To be added:
+### Ceremony
 
-- The package ID and the ceremony object ID.
-- The number of accepted contributions and the dates.
-- The final beacon, which Sui randomness drew on-chain when the contributions ended.
+| Item | Value |
+| --- | --- |
+| Network | Sui mainnet |
+| Move package | `0x59c61edc0603f301b0295a5d2a9ace510bd26df2c4ca64c8dc91aecc75d08a28` |
+| Ceremony object | `0xed7a3922c4eb8c7efa4392b5918118ef73f865a362a54d1260c0cbbc83e6bb71` |
+| Accepted contributions | 105, from 2026-11-16 to 2026-12-14 |
+| Final beacon | `6001137452c8b80f16111e13a2999f6a8f7616cf94a644ede29020d126c96723`. Sui randomness drew it on-chain on 2026-12-16. It is entry 106 of the chain. |
+| Creation transaction | `6jLd6BtH6TAN5KHgeQ1ZUUkCo5U58neUuSyoyLvPV3ew` |
+| Start of phase 2 | `E1f9tCyu9vmqLGgDAgP35NVsqeYWm8aVmWZRbsHfUNuq` |
+| Final beacon transaction | `AJrjcGdc781pm5UA6rn2P6sgKt9r9DZBZCYDvTSj3ue7` |
+| Seal transaction | `J5nSFrBb6hmPvPwmXn1yF1wHB9qKPfN8RQXNypDF8q4r`. It published the final keys and closed the ceremony. |
 
 ## How to verify
 
-To be added. The audit tool in `MystenLabs/groth16-ceremony` reads the ceremony object on Sui,
-downloads each file from Walrus, and checks the full chain of contributions against the R1CS and the phase-1 file.
+The audit tool in [MystenLabs/groth16-ceremony](https://github.com/MystenLabs/groth16-ceremony) reads the ceremony object on Sui.
+It downloads each file from Walrus. It checks the full chain of contributions against the R1CS and the phase-1 file.
+[Verify a ceremony](https://github.com/MystenLabs/groth16-ceremony/blob/main/docs/verify-a-ceremony.md) describes each check.
+
+You need Node.js 22, 24, or 26, Git, and the Walrus CLI.
+[Download](./phase1/README.md#download) on the phase-1 page shows how to install and configure the CLI.
+The audit needs 48 GB of memory and 30 GB of free disk space. It takes about 2 hours.
+
+```sh
+git clone https://github.com/MystenLabs/groth16-ceremony.git
+cd groth16-ceremony
+npm --prefix coordinator ci
+NODE_OPTIONS=--max-old-space-size=65536 node coordinator/src/audit.js zklogin-v2
+```
+
+The check of the final proving key needs a large heap. `NODE_OPTIONS` sets the heap limit to 64 GiB.
+Without it, the audit uses a limit of 16 GiB, and it stops with a heap error.
+
+The last line of the output must be `audit OK (106 accepted contributions)`.
+The 106 entries are the 105 contributions and the final beacon.
+The audit also prints the `b2sum` of the final keys. They must be equal to the values in the table above.
