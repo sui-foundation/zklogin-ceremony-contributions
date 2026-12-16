@@ -95,7 +95,9 @@ It downloads each file from Walrus. It checks the full chain of contributions ag
 [Verify a ceremony](https://github.com/MystenLabs/groth16-ceremony/blob/main/docs/verify-a-ceremony.md) describes each check.
 
 You need Node.js 22, 24, or 26, Git, and the [Walrus CLI](./phase1/README.md#download).
-The audit needs 48 GB of memory and 30 GB of free disk space. It takes about 2 hours.
+Use a machine with 48 GB or more of memory and 25 GB of free disk space.
+At its peak, the audit used 38 GB of memory. It used 21 GB of disk space.
+On a server with a fast network connection, the audit took 80 minutes.
 
 ```sh
 git clone https://github.com/MystenLabs/groth16-ceremony.git
